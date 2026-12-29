@@ -61,7 +61,7 @@ job "loki" {
 
         check_restart {
           limit           = 3
-          grace           = "60s"
+          grace           = "5m"
           ignore_warnings = false
         }
       }
