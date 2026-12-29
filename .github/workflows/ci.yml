@@ -48,7 +48,10 @@ jobs:
           version: ${{ env.NOMAD_VERSION }}
       - name: Start dev agent
         run: |
-          nohup nomad agent -dev -bind=127.0.0.1 > nomad-dev.log 2>&1 &
+          # Skip cloud metadata lookups: on some runners they time out and the
+          # agent exits.
+          echo 'client { options = { "fingerprint.denylist" = "env_aws,env_azure,env_gce,env_digitalocean" } }' > /tmp/nomad-ci.hcl
+          nohup nomad agent -dev -bind=127.0.0.1 -config=/tmp/nomad-ci.hcl > nomad-dev.log 2>&1 &
           for _ in $(seq 1 30); do
             nomad server members >/dev/null 2>&1 && exit 0
             sleep 1
