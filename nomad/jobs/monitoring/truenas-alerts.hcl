@@ -51,11 +51,11 @@ curl -fsS --resolve "$TRUENAS_HOST:443:$TRUENAS_IP" -H @"$NOMAD_SECRETS_DIR/true
 
 jq -r .uuid /local/alerts.jsonl | sort > /local/now.txt
 
-# send <priority> <tags> <title> <body> [topic]. WARNING-level alerts go to homelab-info (no phone push).
+# send <priority> <tags> <title> <body> <topic>. WARNING-level alerts go to homelab-info (no phone push).
 send() {
   curl -fsS -H @"$NOMAD_SECRETS_DIR/ntfy-auth" -H "Priority: $1" -H "Tags: $2" \
     -H "Title: $3" -H "Click: $TRUENAS_URL/ui/alerts" \
-    --data-binary "$4" "$NTFY_URL/$${5:-homelab-alerts}" >/dev/null
+    --data-binary "$4" "$NTFY_URL/$5" >/dev/null
 }
 
 while read -r alert; do
